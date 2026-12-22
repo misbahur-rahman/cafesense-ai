@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>CafeSense AI — Live Cafe Dashboard</title>
+<meta name="description" content="CafeSense AI: live cafe sales, tomorrow's crowd forecast and a smart kitchen prep list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050816; --bg2:#080d24; --panel:rgba(15,23,52,.72); --panel2:rgba(20,30,66,.55);
+  --line:rgba(103,232,249,.14); --line2:rgba(168,85,247,.22);
+  --text:#f2f6ff; --muted:#93a4c7; --muted2:#6b7ca3;
+  --cyan:#22d3ee; --cyan2:#67e8f9; --purple:#a855f7; --violet:#818cf8; --pink:#f472b6;
+  --green:#34d399; --amber:#fbbf24; --red:#fb7185;
+  --radius:20px;
+  --shadow:0 24px 60px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); font-family:"Manrope",system-ui,sans-serif;
+  background:
+    radial-gradient(900px 520px at 8% -8%, rgba(34,211,238,.16), transparent 60%),
+    radial-gradient(900px 560px at 96% -4%, rgba(168,85,247,.18), transparent 60%),
+    radial-gradient(700px 500px at 55% 110%, rgba(59,130,246,.10), transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+  min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+  background-image:linear-gradient(rgba(103,232,249,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(103,232,249,.035) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:linear-gradient(180deg,black,transparent 70%);
+}
+button{font:inherit; cursor:pointer; min-height:38px}
+a{color:var(--cyan2)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px 56px;position:relative}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:40;
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  background:rgba(5,8,22,.78); border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:44px;height:44px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(168,85,247,.28));
+  border:1px solid rgba(103,232,249,.4);
+  box-shadow:0 0 24px rgba(34,211,238,.28), inset 0 0 18px rgba(168,85,247,.25);
+}
+.brand h1{font-family:"Sora",sans-serif;font-size:1.28rem;margin:0;letter-spacing:-.02em;line-height:1.05}
+.brand h1 .grad{background:linear-gradient(90deg,var(--cyan2),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.78rem;font-weight:600;letter-spacing:.04em}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(15,23,52,.7);font-size:.82rem;font-weight:700;color:var(--muted);
+  white-space:nowrap;
+}
+.pill strong{color:var(--text)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.clock{font-family:"JetBrains Mono",monospace;font-size:.86rem;color:var(--cyan2)}
+
+/* ---------- Hero strip ---------- */
+.hero{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;padding:30px 0 20px}
+.hero .eyebrow{color:var(--cyan2);font-weight:800;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;margin:0 0 8px}
+.hero h2{font-family:"Sora",sans-serif;font-size:clamp(1.7rem,4vw,2.5rem);margin:0;letter-spacing:-.025em;line-height:1.08}
+.hero h2 .grad{background:linear-gradient(90deg,var(--cyan2),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{color:var(--muted);margin:10px 0 0;font-size:.98rem;font-weight:600;max-width:560px;line-height:1.55}
+.hero-actions{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  border-radius:13px;border:1px solid var(--line);background:rgba(15,23,52,.75);color:var(--text);
+  padding:10px 16px;font-weight:800;font-size:.9rem;display:inline-flex;align-items:center;gap:8px;
+  transition:transform .15s ease,border-color .15s ease,background .15s ease;
+}
+.btn:hover{transform:translateY(-1px);border-color:rgba(103,232,249,.45)}
+.btn.primary{
+  background:linear-gradient(90deg,#0891b2,#7c3aed);border-color:transparent;color:#fff;
+  box-shadow:0 10px 28px rgba(124,58,237,.35);
+}
+.btn .live-dot{width:8px;height:8px;border-radius:50%;background:#fff}
+.btn.paused .live-dot{background:var(--amber)}
+
+/* ---------- Panels & KPIs ---------- */
+.panel{
+  background:linear-gradient(160deg,var(--panel),rgba(10,15,38,.78));
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:20px;position:relative;overflow:hidden;
+}
+.panel::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(103,232,249,.55),rgba(168,85,247,.55),transparent)}
+.panel-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.panel-head h3{font-family:"Sora",sans-serif;margin:0;font-size:1.08rem;letter-spacing:-.01em}
+.panel-head p{margin:4px 0 0;color:var(--muted);font-size:.86rem;font-weight:600;line-height:1.45}
+.panel-head .tag{margin-left:auto}
+.tag{
+  font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan2);
+  border:1px solid rgba(103,232,249,.35);background:rgba(34,211,238,.08);
+  padding:6px 10px;border-radius:999px;white-space:nowrap;
+}
+.tag.purple{color:#d8b4fe;border-color:rgba(168,85,247,.45);background:rgba(168,85,247,.1)}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi{padding:18px 20px}
+.kpi .label{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:.8rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.kpi .icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.kpi .value{font-family:"Sora",sans-serif;font-size:clamp(1.55rem,3vw,2.05rem);font-weight:800;letter-spacing:-.02em;margin:12px 0 4px;line-height:1.05}
+.kpi .value.flash{animation:flash .7s ease}
+@keyframes flash{0%{color:var(--cyan2);text-shadow:0 0 22px rgba(34,211,238,.8)}100%{color:var(--text);text-shadow:none}}
+.kpi .delta{font-size:.84rem;font-weight:700;color:var(--muted)}
+.kpi .delta b{color:var(--green)}
+.kpi .delta b.down{color:var(--red)}
+.icon.cyan{background:rgba(34,211,238,.13);color:var(--cyan2);border:1px solid rgba(34,211,238,.3)}
+.icon.purple{background:rgba(168,85,247,.14);color:#d8b4fe;border:1px solid rgba(168,85,247,.35)}
+.icon.pink{background:rgba(244,114,182,.12);color:#f9a8d4;border:1px solid rgba(244,114,182,.32)}
+.icon.amber{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.32)}
+
+/* ---------- Layout grid ---------- */
+.grid-main{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(320px,1fr);gap:16px;margin-top:16px;align-items:start}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.stack{display:grid;gap:16px}
+canvas.chart{width:100%;display:block}
+.chart-note{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:.83rem;font-weight:700}
+.chart-note span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:12px;height:12px;border-radius:4px;display:inline-block}
+.sw.cyan{background:linear-gradient(180deg,var(--cyan2),#0891b2)}
+.sw.purple{background:linear-gradient(180deg,#d8b4fe,var(--purple))}
+.sw.line{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--purple))}
+
+.forecast-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.fstat{border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:rgba(8,13,36,.55)}
+.fstat .k{color:var(--muted);font-size:.74rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.fstat .v{font-family:"Sora",sans-serif;font-size:1.22rem;font-weight:800;margin-top:5px}
+.fstat .s{color:var(--muted);font-size:.8rem;font-weight:600;margin-top:2px}
+
+/* ---------- Live feed ---------- */
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:9px;max-height:560px;overflow:hidden}
+.order{
+  display:flex;gap:12px;align-items:center;padding:11px 13px;border-radius:14px;
+  border:1px solid rgba(103,232,249,.1);background:rgba(8,13,36,.55);
+}
+.order.new{animation:slidein .45s ease;border-color:rgba(52,211,153,.5)}
+@keyframes slidein{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.order .thumb{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;font-family:"Sora",sans-serif;font-weight:800;font-size:.95rem}
+.order .info{min-width:0;flex:1}
+.order .name{font-weight:800;font-size:.93rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order .meta{color:var(--muted);font-size:.79rem;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order .amt{text-align:right;flex:0 0 auto}
+.order .amt .a{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.95rem}
+.order .amt .t{color:var(--muted2);font-size:.74rem;font-weight:700;margin-top:2px}
+.status{font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.status.preparing{color:#fcd34d;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35)}
+.status.served{color:#6ee7b7;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.32)}
+.feed-foot{margin-top:13px;color:var(--muted);font-size:.83rem;font-weight:700;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.feed-foot b{color:var(--cyan2)}
+
+/* ---------- Prep list ---------- */
+.prep{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.prep li{
+  display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:15px;
+  border:1px solid rgba(103,232,249,.1);background:rgba(8,13,36,.55);
+}
+.prep .thumb{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;font-family:"Sora",sans-serif;font-weight:800}
+.prep .info{flex:1;min-width:0}
+.prep .name{font-weight:800;font-size:.95rem}
+.prep .meta{color:var(--muted);font-size:.8rem;font-weight:600;margin-top:2px}
+.prep .qty{text-align:right;flex:0 0 auto}
+.prep .qty .n{font-family:"Sora",sans-serif;font-size:1.25rem;font-weight:800}
+.prep .qty .u{color:var(--muted);font-size:.76rem;font-weight:700}
+.prep-btn{
+  flex:0 0 auto;border-radius:11px;border:1px solid rgba(168,85,247,.45);
+  background:rgba(168,85,247,.12);color:#e9d5ff;font-weight:800;font-size:.82rem;padding:9px 13px;
+  transition:background .15s ease,border-color .15s ease;
+}
+.prep-btn:hover{background:rgba(168,85,247,.22)}
+.prep li.done{opacity:.72}
+.prep li.done .prep-btn{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.13);color:#6ee7b7}
+.prep-progress{margin-top:15px}
+.prep-progress .row{display:flex;justify-content:space-between;color:var(--muted);font-size:.83rem;font-weight:800;margin-bottom:8px}
+.prep-progress .row b{color:var(--text)}
+.bar{height:10px;border-radius:999px;background:rgba(103,232,249,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .5s ease;box-shadow:0 0 16px rgba(34,211,238,.5)}
+
+/* ---------- Menu / quick order ---------- */
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.menu-item{
+  text-align:left;border:1px solid rgba(103,232,249,.13);background:rgba(8,13,36,.55);
+  border-radius:16px;padding:15px;color:var(--text);display:block;width:100%;
+  transition:transform .15s ease,border-color .15s ease,background .15s ease;min-height:0;
+}
+.menu-item:hover{transform:translateY(-2px);border-color:rgba(103,232,249,.5);background:rgba(13,22,54,.75)}
+.menu-item:active{transform:scale(.98)}
+.menu-item .thumb{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-family:"Sora",sans-serif;font-weight:800;font-size:1.05rem;margin-bottom:11px}
+.menu-item .name{font-weight:800;font-size:.97rem;line-height:1.25}
+.menu-item .cat{color:var(--muted);font-size:.79rem;font-weight:700;margin-top:3px}
+.menu-item .row{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.menu-item .price{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.02rem;color:var(--cyan2)}
+.menu-item .add{font-size:.78rem;font-weight:800;color:#fff;background:linear-gradient(90deg,#0891b2,#7c3aed);padding:6px 11px;border-radius:999px}
+.menu-item .sold{color:var(--muted2);font-size:.76rem;font-weight:700;margin-top:8px}
+
+/* ---------- Order pad cart ---------- */
+.menu-item{position:relative}
+.menu-item .cart-badge{
+  position:absolute;top:10px;right:10px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;
+  display:none;place-items:center;font-size:.8rem;font-weight:800;color:#fff;
+  background:linear-gradient(90deg,#0891b2,#7c3aed);box-shadow:0 6px 16px rgba(124,58,237,.45);
+}
+.menu-item.in-cart{border-color:rgba(52,211,153,.55)}
+.menu-item.in-cart .cart-badge{display:grid}
+.cart{margin-top:16px;border:1px solid rgba(103,232,249,.16);border-radius:16px;background:rgba(8,13,36,.6);padding:15px}
+.cart-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.cart-head h4{margin:0;font-family:"Sora",sans-serif;font-size:.98rem}
+.cart-head .where{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.83rem;font-weight:800}
+.cart select{
+  background:#0b1330;color:var(--text);border:1px solid rgba(103,232,249,.35);border-radius:11px;
+  padding:9px 11px;font:inherit;font-weight:800;font-size:.88rem;min-height:40px;
+}
+.cart-empty{color:var(--muted);font-size:.9rem;font-weight:600;padding:8px 2px 12px}
+.cart-lines{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cart-lines li{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;background:rgba(15,23,52,.65);border:1px solid rgba(103,232,249,.1)}
+.cart-lines .cname{flex:1;min-width:0;font-weight:800;font-size:.92rem}
+.cart-lines .cname small{display:block;color:var(--muted);font-weight:700;font-size:.78rem;margin-top:1px}
+.qty-ctrl{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.qty-ctrl button{
+  width:36px;height:36px;min-height:36px;border-radius:10px;border:1px solid rgba(103,232,249,.35);
+  background:rgba(34,211,238,.1);color:var(--cyan2);font-weight:800;font-size:1.05rem;line-height:1;
+}
+.qty-ctrl button:hover{background:rgba(34,211,238,.2)}
+.qty-ctrl .q{min-width:22px;text-align:center;font-family:"JetBrains Mono",monospace;font-weight:700}
+.cart-lines .line-total{flex:0 0 auto;min-width:58px;text-align:right;font-family:"JetBrains Mono",monospace;font-weight:700}
+.cart-total{display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:13px;border-top:1px dashed rgba(103,232,249,.25);font-weight:800}
+.cart-total .amt{font-family:"Sora",sans-serif;font-size:1.3rem}
+.cart-total .items{color:var(--muted);font-size:.84rem;font-weight:700}
+.cart-actions{display:flex;gap:10px;margin-top:13px}
+.cart-actions .btn{flex:1;justify-content:center}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+.insights{display:grid;gap:12px}
+.insight{display:flex;gap:13px;padding:14px;border-radius:15px;border:1px solid rgba(103,232,249,.1);background:rgba(8,13,36,.55)}
+.insight .icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto}
+.insight h4{margin:0;font-size:.94rem}
+.insight p{margin:4px 0 0;color:var(--muted);font-size:.85rem;font-weight:600;line-height:1.5}
+.insight p b{color:var(--text)}
+
+footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.86rem;font-weight:600}
+footer .brand-mini{font-family:"Sora",sans-serif;font-weight:800;color:var(--text)}
+footer .right{margin-left:auto}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);z-index:60;opacity:0;pointer-events:none;
+  background:rgba(10,17,42,.96);border:1px solid rgba(52,211,153,.55);color:var(--text);
+  padding:13px 18px;border-radius:14px;font-weight:800;font-size:.92rem;box-shadow:var(--shadow);
+  transition:transform .35s ease,opacity .35s ease;max-width:calc(100vw - 32px);text-align:center;
+}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+@media (max-width:1020px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid-main,.grid-2{grid-template-columns:1fr}
+  .feed{max-height:440px}
+}
+@media (max-width:620px){
+  .wrap{padding:0 14px 44px}
+  .topbar-in{padding:11px 14px}
+  .brand p{display:none}
+  .pill.hours{display:none}
+  .hero{padding-top:22px}
+  .hero-actions{margin-left:0;width:100%}
+  .hero-actions .btn{flex:1 1 auto;justify-content:center;padding:10px 8px;font-size:.85rem;white-space:nowrap}
+  .panel{padding:16px}
+  .kpis{gap:11px}
+  .kpi{padding:15px}
+  .menu-grid{grid-template-columns:repeat(2,1fr)}
+  .forecast-stats{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .fstat{padding:10px}
+  .fstat .v{font-size:1rem}
+  .prep li{flex-wrap:wrap}
+  .prep-btn{width:100%}
+  footer .right{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V9Z"/><path d="M16 10h1.6a2.9 2.9 0 0 1 0 5.8H16"/><path d="M7.5 5.2c0-1 .9-1.2.9-2.2M11.5 5.2c0-1 .9-1.2.9-2.2" stroke="#d8b4fe"/></svg>
+      </div>
+      <div>
+        <h1>CafeSense <span class="grad">AI</span></h1>
+        <p>CAFE INTELLIGENCE PLATFORM</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill"><span class="dot" aria-hidden="true"></span><strong id="openState">Open now</strong>&nbsp;· 8 AM – 10 PM</span>
+      <span class="pill hours"><span class="clock" id="clock">--:--:--</span>&nbsp;IST</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow" id="todayLine">Today's operations</p>
+      <h2 id="greeting">Your cafe, <span class="grad">running smart.</span></h2>
+      <p class="sub">Live sales as orders land, tomorrow's crowd forecast, and exactly what the kitchen should prep — no guesswork, no waste.</p>
+    </div>
+    <div class="hero-actions">
+      <button class="btn primary" id="streamBtn" type="button"><span class="live-dot" aria-hidden="true"></span><span id="streamLabel">Live orders on</span></button>
+      <a class="btn" href="#orderpad" style="text-decoration:none">Order pad</a>
+      <button class="btn" id="resetBtn" type="button">Reset day</button>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="kpis" aria-label="Today's key numbers">
+    <article class="panel kpi">
+      <div class="label"><span class="icon cyan"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 3h12M6 8h12M8 13c5.5 0 8-2.2 8-5M6 13h3c3.5 0 6 1.8 6 4.2L9.5 21"/></svg></span>Today's revenue</div>
+      <div class="value" id="kpiRevenue">₹0</div>
+      <div class="delta"><b id="kpiRevenueDelta">▲ 12.4%</b> vs yesterday, same time</div>
+    </article>
+    <article class="panel kpi">
+      <div class="label"><span class="icon purple"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.6 8.2a2 2 0 0 1-2 1.6H8.4a2 2 0 0 1-2-1.6L4.6 3.8A1 1 0 0 0 3.6 3H2"/><circle cx="9" cy="20.4" r="1.3"/><circle cx="17.5" cy="20.4" r="1.3"/></svg></span>Orders today</div>
+      <div class="value" id="kpiOrders">0</div>
+      <div class="delta"><b id="kpiOrdersDelta">▲ 9.1%</b> vs yesterday, same time</div>
+    </article>
+    <article class="panel kpi">
+      <div class="label"><span class="icon pink"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.8h12L20 21l-2-1.4L16 21l-2-1.4L12 21l-2-1.4L8 21l-2-1.4L4 21 6 2.8Z"/><path d="M8.5 8h7M8.5 12h7"/></svg></span>Average bill</div>
+      <div class="value" id="kpiAvg">₹0</div>
+      <div class="delta">per order, all channels</div>
+    </article>
+    <article class="panel kpi">
+      <div class="label"><span class="icon amber"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4.5a2.5 2.5 0 0 0 2.6 4.9M17 5h2.5a2.5 2.5 0 0 1-2.6 4.9"/></svg></span>Top item</div>
+      <div class="value" id="kpiTop" style="font-size:clamp(1.3rem,2.6vw,1.7rem)">—</div>
+      <div class="delta" id="kpiTopDelta">—</div>
+    </article>
+  </section>
+
+  <!-- Sales chart + live feed -->
+  <section class="grid-main">
+    <div class="stack">
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Sales per hour</h3>
+            <p>Revenue by hour, 8 AM – 10 PM. The glowing bar is the current hour.</p>
+          </div>
+          <span class="tag" id="peakTag">Peak —</span>
+        </div>
+        <canvas class="chart" id="salesChart" height="270" role="img" aria-label="Bar chart of today's revenue per hour"></canvas>
+        <div class="chart-note">
+          <span><i class="sw cyan"></i>Revenue this hour</span>
+          <span><i class="sw purple"></i>Earlier hours</span>
+          <span id="salesNote">Updating with every order</span>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 id="forecastTitle">Tomorrow's AI forecast</h3>
+            <p>Expected footfall by hour, learned from your last 28 days of sales patterns.</p>
+          </div>
+          <span class="tag purple">AI model · 91% confidence</span>
+        </div>
+        <canvas class="chart" id="forecastChart" height="240" role="img" aria-label="Line chart forecasting tomorrow's orders per hour"></canvas>
+        <div class="forecast-stats">
+          <div class="fstat"><div class="k">Expected orders</div><div class="v" id="fcOrders">—</div><div class="s" id="fcOrdersSub">—</div></div>
+          <div class="fstat"><div class="k">Expected revenue</div><div class="v" id="fcRevenue">—</div><div class="s">at current menu prices</div></div>
+          <div class="fstat"><div class="k">Peak hour</div><div class="v" id="fcPeak">—</div><div class="s" id="fcPeakSub">—</div></div>
+        </div>
+      </article>
+    </div>
+
+    <article class="panel" aria-label="Live orders feed">
+      <div class="panel-head">
+        <div>
+          <h3>Live orders</h3>
+          <p>New orders appear here the moment they are placed.</p>
+        </div>
+        <span class="tag" id="feedTag">Streaming</span>
+      </div>
+      <ul class="feed" id="feed"></ul>
+      <div class="feed-foot">
+        <span>Last order <b id="lastOrderAgo">just now</b></span>
+        <span><b id="feedCount">0</b> orders today</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- Prep + menu -->
+  <section class="grid-2">
+    <article class="panel" id="prep">
+      <div class="panel-head">
+        <div>
+          <h3>Kitchen prep list — tomorrow</h3>
+          <p>Quantities from the forecast, with a <strong style="color:var(--cyan2)">10% safety margin</strong> so peak hour never runs dry.</p>
+        </div>
+        <span class="tag purple">+10% margin</span>
+      </div>
+      <ul class="prep" id="prepList"></ul>
+      <div class="prep-progress">
+        <div class="row"><span>Prep progress</span><span><b id="prepDone">0</b> of <b id="prepTotal">6</b> items ready</span></div>
+        <div class="bar" role="progressbar" aria-label="Prep progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prepBarWrap"><i id="prepBar"></i></div>
+      </div>
+    </article>
+
+    <div class="stack">
+      <article class="panel" id="orderpad">
+        <div class="panel-head">
+          <div>
+            <h3>Order pad</h3>
+            <p>Tap menu items to build an order, pick the table, then place it — it lands in the live feed and updates every number instantly.</p>
+          </div>
+          <span class="tag">6 items</span>
+        </div>
+        <div class="menu-grid" id="menuGrid"></div>
+        <div class="cart" aria-label="Current order">
+          <div class="cart-head">
+            <h4>Current order</h4>
+            <label class="where">Serve at
+              <select id="tableSelect" aria-label="Where to serve this order">
+                <option>Counter</option>
+                <option>Takeaway</option>
+              </select>
+            </label>
+          </div>
+          <div class="cart-empty" id="cartEmpty">No items yet — tap a menu item above to start an order.</div>
+          <ul class="cart-lines" id="cartLines"></ul>
+          <div class="cart-total">
+            <span>Total <span class="items" id="cartItems"></span></span>
+            <span class="amt" id="cartTotal">₹0</span>
+          </div>
+          <div class="cart-actions">
+            <button class="btn" id="clearCartBtn" type="button" disabled>Clear</button>
+            <button class="btn primary" id="placeOrderBtn" type="button" disabled>Place order</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Smart insights</h3>
+            <p>What CafeSense AI noticed in your numbers.</p>
+          </div>
+        </div>
+        <div class="insights">
+          <div class="insight">
+            <span class="icon cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 19V10M9.3 19V5M14.6 19v-8M20 19V8"/></svg></span>
+            <div><h4 id="insightPeakTitle">Evening rush is your money hour</h4><p id="insightPeak">—</p></div>
+          </div>
+          <div class="insight">
+            <span class="icon purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3Z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/></svg></span>
+            <div><h4>Prep before the rush, not during it</h4><p id="insightPrep">—</p></div>
+          </div>
+          <div class="insight">
+            <span class="icon amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 8.5 12l3.5 3.5L20 7.5"/><path d="M14.5 7.5H20V13"/></svg></span>
+            <div><h4 id="insightTopTitle">Your best seller</h4><p id="insightTop">—</p></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <span class="brand-mini">CafeSense AI</span>
+    <span>Live sales · crowd forecast · smart prep</span>
+    <span class="right">Open daily 8 AM – 10 PM · Prices in ₹</span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- Menu ---------------- */
+var MENU = [
+  {name:"Masala Chai",   price:40,  cat:"Hot beverage",  weight:26, unit:"cups",   color:"#f59e0b", soft:"rgba(245,158,11,.14)", letter:"M"},
+  {name:"Cold Coffee",   price:120, cat:"Cold beverage", weight:20, unit:"glasses",color:"#22d3ee", soft:"rgba(34,211,238,.13)", letter:"C"},
+  {name:"Cappuccino",    price:140, cat:"Hot beverage",  weight:16, unit:"cups",   color:"#a855f7", soft:"rgba(168,85,247,.14)", letter:"C"},
+  {name:"Veg Sandwich",  price:110, cat:"Snacks",        weight:14, unit:"pieces", color:"#34d399", soft:"rgba(52,211,153,.12)", letter:"V"},
+  {name:"Paneer Wrap",   price:150, cat:"Snacks",        weight:13, unit:"pieces", color:"#f472b6", soft:"rgba(244,114,182,.12)", letter:"P"},
+  {name:"Brownie",       price:90,  cat:"Dessert",       weight:11, unit:"pieces", color:"#fb923c", soft:"rgba(251,146,60,.13)", letter:"B"}
+];
+var OPEN_HOUR = 8, CLOSE_HOUR = 22, HOURS = CLOSE_HOUR - OPEN_HOUR;
+/* Typical cafe demand shape across the day (relative weight per hour, 8 AM first) */
+var DAY_SHAPE = [0.55,0.85,0.75,0.65,0.95,1.25,1.05,0.6,0.55,0.8,1.15,1.45,1.6,1.1];
+
+/* ---------------- Helpers ---------------- */
+function $(id){ return document.getElementById(id); }
+function inr(n){ return "₹" + Math.round(n).toLocaleString("en-IN"); }
+function hourLabel(h){
+  var suffix = h >= 12 ? "PM" : "AM";
+  var hr = h % 12; if (hr === 0) hr = 12;
+  return hr + " " + suffix;
+}
+function timeLabel(d){
+  var h = d.getHours(), m = d.getMinutes();
+  var suffix = h >= 12 ? "PM" : "AM";
+  var hr = h % 12; if (hr === 0) hr = 12;
+  return hr + ":" + (m < 10 ? "0" : "") + m + " " + suffix;
+}
+/* Deterministic seed so the day starts from a stable, realistic base */
+var seed = 20261222;
+function rand(){
+  seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+  var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
+function pickItem(){
+  var total = 0, i;
+  for (i = 0; i < MENU.length; i++) total += MENU[i].weight;
+  var r = Math.random() * total;
+  for (i = 0; i < MENU.length; i++){ r -= MENU[i].weight; if (r <= 0) return i; }
+  return 0;
+}
+function pickItemSeeded(){
+  var total = 0, i;
+  for (i = 0; i < MENU.length; i++) total += MENU[i].weight;
+  var r = rand() * total;
+  for (i = 0; i < MENU.length; i++){ r -= MENU[i].weight; if (r <= 0) return i; }
+  return 0;
+}
+function pickHourSeeded(uptoIdx){
+  var total = 0, i;
+  for (i = 0; i <= uptoIdx; i++) total += DAY_SHAPE[i];
+  var r = rand() * total;
+  for (i = 0; i <= uptoIdx; i++){ r -= DAY_SHAPE[i]; if (r <= 0) return i; }
+  return uptoIdx;
+}
+
+/* ---------------- State ---------------- */
+/* Cafe business clock: the trading day shown on the dashboard, anchored to
+   today's date (IST) at the evening peak and ticking in real time, so the
+   clock, greeting, sales chart and order feed always agree. */
+var istToday = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+var simBase = new Date(istToday.getFullYear(), istToday.getMonth(), istToday.getDate(), 18, 24, 0);
+var simStartReal = Date.now();
+function simNow(){ return new Date(simBase.getTime() + (Date.now() - simStartReal)); }
+var now = simNow();
+var currentHourIdx = Math.min(HOURS - 1, Math.max(0, now.getHours() - OPEN_HOUR));
+var state = {
+  revenue: 0, orders: 0,
+  itemQty: MENU.map(function(){ return 0; }),
+  hourRevenue: new Array(HOURS).fill(0),
+  hourOrders: new Array(HOURS).fill(0),
+  nextOrderId: 1041,
+  streaming: true,
+  lastOrderAt: Date.now()
+};
+
+/* Seed today's trading up to the current hour */
+(function seedDay(){
+  var elapsedShare = 0, fullShare = 0, i;
+  for (i = 0; i < HOURS; i++){
+    fullShare += DAY_SHAPE[i];
+    if (i < currentHourIdx) elapsedShare += DAY_SHAPE[i];
+    else if (i === currentHourIdx) elapsedShare += DAY_SHAPE[i] * Math.max(0.25, now.getMinutes() / 60);
+  }
+  var fullDayOrders = 168;
+  var seedOrders = Math.max(38, Math.round(fullDayOrders * elapsedShare / fullShare));
+  /* Allocate orders to hours in proportion to the day's demand shape, so the
+     hourly chart reads like a real cafe day: morning, lunch, afternoon lull,
+     evening rush. */
+  var hourCounts = [], allocated = 0;
+  for (i = 0; i <= currentHourIdx; i++){
+    var w = DAY_SHAPE[i] * (i === currentHourIdx ? Math.max(0.25, now.getMinutes() / 60) : 1);
+    hourCounts[i] = Math.round(seedOrders * w / elapsedShare);
+    allocated += hourCounts[i];
+  }
+  hourCounts[currentHourIdx] += seedOrders - allocated;
+  var feedSeed = [], orderIndex = 0;
+  for (var h = 0; h <= currentHourIdx; h++){
+    for (var k = 0; k < hourCounts[h]; k++){
+      var itemIdx = pickItemSeeded();
+      var qty = rand() < 0.62 ? 1 : (rand() < 0.75 ? 2 : 3);
+      var amount = MENU[itemIdx].price * qty;
+      state.revenue += amount;
+      state.orders += 1;
+      state.itemQty[itemIdx] += qty;
+      state.hourRevenue[h] += amount;
+      state.hourOrders[h] += 1;
+      if (orderIndex >= seedOrders - 9){
+        var minsAgo = (seedOrders - orderIndex) * 4 + Math.floor(rand() * 3);
+        feedSeed.push({
+          id: state.nextOrderId - (seedOrders - orderIndex),
+          itemIdx: itemIdx, qty: qty, amount: amount,
+          table: rand() < 0.72 ? "Table " + (1 + Math.floor(rand() * 12)) : "Takeaway",
+          when: new Date(now.getTime() - minsAgo * 60000),
+          status: minsAgo < 9 ? "Preparing" : "Served"
+        });
+      }
+      orderIndex++;
+    }
+  }
+  state.nextOrderId += 1;
+  feedSeed.reverse().forEach(function(o){ renderOrder(o, false); });
+})();
+
+/* Snapshot of the day's starting position, for Reset day */
+var initialSnapshot = {
+  revenue: state.revenue, orders: state.orders,
+  itemQty: state.itemQty.slice(),
+  hourRevenue: state.hourRevenue.slice(),
+  hourOrders: state.hourOrders.slice(),
+  nextOrderId: state.nextOrderId,
+  feedHTML: document.getElementById("feed").innerHTML
+};
+
+/* ---------------- Rendering: KPIs ---------------- */
+var displayed = { revenue: 0, orders: 0, avg: 0 };
+function topItemIdx(){
+  var best = 0;
+  for (var i = 1; i < MENU.length; i++) if (state.itemQty[i] > state.itemQty[best]) best = i;
+  return best;
+}
+function renderKpis(flash){
+  var avg = state.orders ? state.revenue / state.orders : 0;
+  animateNumber("kpiRevenue", displayed.revenue, state.revenue, inr);
+  animateNumber("kpiOrders", displayed.orders, state.orders, function(n){ return Math.round(n).toLocaleString("en-IN"); });
+  animateNumber("kpiAvg", displayed.avg, avg, inr);
+  displayed.revenue = state.revenue; displayed.orders = state.orders; displayed.avg = avg;
+
+  var t = topItemIdx();
+  var totalQty = state.itemQty.reduce(function(a,b){ return a + b; }, 0);
+  $("kpiTop").textContent = MENU[t].name;
+  $("kpiTopDelta").innerHTML = "<b>" + state.itemQty[t] + " sold</b> · " +
+    Math.round(state.itemQty[t] / Math.max(1, totalQty) * 100) + "% of all items today";
+  $("feedCount").textContent = state.orders;
+
+  var peakIdx = 0;
+  for (var i = 1; i < HOURS; i++) if (state.hourRevenue[i] > state.hourRevenue[peakIdx]) peakIdx = i;
+  $("peakTag").textContent = "Peak so far · " + hourLabel(OPEN_HOUR + peakIdx) + " · " + inr(state.hourRevenue[peakIdx]);
+
+  if (flash){
+    ["kpiRevenue","kpiOrders","kpiAvg"].forEach(function(id){
+      var el = $(id); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+    });
+  }
+  updateSoldCounts();
+  updateInsights();
+}
+var animTimers = {};
+function animateNumber(id, from, to, fmt){
+  var el = $(id);
+  if (animTimers[id]) cancelAnimationFrame(animTimers[id]);
+  if (Math.abs(to - from) < 1 || from === 0 && to === 0){ el.textContent = fmt(to); return; }
+  var start = null, dur = from === 0 ? 900 : 450;
+  function step(ts){
+    if (!start) start = ts;
+    var p = Math.min(1, (ts - start) / dur);
+    var eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(from + (to - from) * eased);
+    if (p < 1) animTimers[id] = requestAnimationFrame(step);
+  }
+  animTimers[id] = requestAnimationFrame(step);
+}
+
+/* ---------------- Rendering: feed ---------------- */
+function renderOrder(order, isNew){
+  var item = MENU[order.itemIdx];
+  var li = document.createElement("li");
+  li.className = "order" + (isNew ? " new" : "");
+  var title = order.title || (item.name + (order.qty > 1 ? ' × ' + order.qty : ''));
+  li.innerHTML =
+    '<span class="thumb" style="background:' + item.soft + ';color:' + item.color + ';border:1px solid ' + item.color + '55">' + item.letter + '</span>' +
+    '<span class="info"><span class="name">' + title + '</span>' +
+    '<span class="meta" style="display:block">#' + order.id + ' · ' + order.table + ' · <span class="status ' + order.status.toLowerCase() + '">' + order.status + '</span></span></span>' +
+    '<span class="amt"><span class="a">' + inr(order.amount) + '</span><span class="t" style="display:block">' + timeLabel(order.when) + '</span></span>';
+  var feed = $("feed");
+  feed.insertBefore(li, feed.firstChild);
+  while (feed.children.length > 11) feed.removeChild(feed.lastChild);
+}
+
+/* ---------------- Orders ---------------- */
+function placeOrder(itemIdx, qty, table, source){
+  var amount = MENU[itemIdx].price * qty;
+  var order = {
+    id: state.nextOrderId++, itemIdx: itemIdx, qty: qty, amount: amount,
+    table: table, when: simNow(), status: "Preparing"
+  };
+  state.revenue += amount;
+  state.orders += 1;
+  state.itemQty[itemIdx] += qty;
+  state.hourRevenue[currentHourIdx] += amount;
+  state.hourOrders[currentHourIdx] += 1;
+  state.lastOrderAt = Date.now();
+  $("lastOrderAgo").textContent = "just now";
+  renderOrder(order, true);
+  renderKpis(true);
+  drawSalesChart();
+  if (source === "counter") showToast("Order #" + order.id + " placed · " + MENU[itemIdx].name + " · " + inr(amount));
+  return order;
+}
+function randomLiveOrder(){
+  var itemIdx = pickItem();
+  var qty = Math.random() < 0.62 ? 1 : (Math.random() < 0.75 ? 2 : 3);
+  var table = Math.random() < 0.72 ? "Table " + (1 + Math.floor(Math.random() * 12)) : "Takeaway";
+  placeOrder(itemIdx, qty, table, "live");
+}
+var streamTimer = null;
+function scheduleStream(){
+  if (!state.streaming) return;
+  streamTimer = setTimeout(function(){
+    randomLiveOrder();
+    scheduleStream();
+  }, 3400 + Math.random() * 3200);
+}
+$("streamBtn").addEventListener("click", function(){
+  state.streaming = !state.streaming;
+  this.classList.toggle("paused", !state.streaming);
+  $("streamLabel").textContent = state.streaming ? "Live orders on" : "Live orders paused";
+  $("feedTag").textContent = state.streaming ? "Streaming" : "Paused";
+  if (state.streaming){ scheduleStream(); showToast("Live order stream resumed"); }
+  else { clearTimeout(streamTimer); showToast("Live order stream paused"); }
+});
+
+/* ---------------- Forecast ---------------- */
+var tomorrow = new Date(now.getTime() + 86400000);
+var dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var weekendBoost = (tomorrow.getDay() === 0 || tomorrow.getDay() === 6) ? 1.22 : 1.0;
+var forecastOrdersPerHour = DAY_SHAPE.map(function(shape){
+  return Math.round(shape * 13.2 * weekendBoost);
+});
+var forecastTotalOrders = forecastOrdersPerHour.reduce(function(a,b){ return a + b; }, 0);
+/* Expected item quantities drive both the prep list and expected revenue,
+   so every number on the page comes from the same forecast. */
+var weightTotalAll = MENU.reduce(function(a,m){ return a + m.weight; }, 0);
+var itemsPerOrder = 1.42;
+var forecastExpectedQty = MENU.map(function(item){
+  return Math.round(forecastTotalOrders * itemsPerOrder * (item.weight / weightTotalAll));
+});
+var forecastRevenue = forecastExpectedQty.reduce(function(sum, qty, i){
+  return sum + qty * MENU[i].price;
+}, 0);
+var forecastPeakIdx = forecastOrdersPerHour.indexOf(Math.max.apply(null, forecastOrdersPerHour));
+
+$("forecastTitle").textContent = "Tomorrow's AI forecast · " + dayNames[tomorrow.getDay()];
+$("fcOrders").textContent = forecastTotalOrders;
+$("fcOrdersSub").textContent = weekendBoost > 1 ? "weekend footfall expected" : "regular weekday footfall";
+$("fcRevenue").textContent = inr(forecastRevenue);
+$("fcPeak").textContent = hourLabel(OPEN_HOUR + forecastPeakIdx) + " – " + hourLabel(OPEN_HOUR + forecastPeakIdx + 1);
+$("fcPeakSub").textContent = "≈ " + forecastOrdersPerHour[forecastPeakIdx] + " orders in that hour";
+
+/* ---------------- Prep list ---------------- */
+var prepDoneCount = 0;
+(function buildPrep(){
+  var list = $("prepList");
+  MENU.forEach(function(item, idx){
+    var expected = forecastExpectedQty[idx];
+    var prepQty = Math.ceil(expected * 1.10 - 1e-9);
+    var li = document.createElement("li");
+    li.innerHTML =
+      '<span class="thumb" style="background:' + item.soft + ';color:' + item.color + ';border:1px solid ' + item.color + '55">' + item.letter + '</span>' +
+      '<span class="info"><span class="name">' + item.name + '</span>' +
+      '<span class="meta" style="display:block">Expected ≈ ' + expected + ' ' + item.unit + ' · +10% safety margin added</span></span>' +
+      '<span class="qty"><span class="n">' + prepQty + '</span> <span class="u">' + item.unit + '</span></span>' +
+      '<button type="button" class="prep-btn" aria-pressed="false">Mark ready</button>';
+    var btn = li.querySelector(".prep-btn");
+    btn.addEventListener("click", function(){
+      var done = li.classList.toggle("done");
+      btn.textContent = done ? "Ready ✓" : "Mark ready";
+      btn.setAttribute("aria-pressed", done ? "true" : "false");
+      prepDoneCount += done ? 1 : -1;
+      $("prepDone").textContent = prepDoneCount;
+      var pct = Math.round(prepDoneCount / MENU.length * 100);
+      $("prepBar").style.width = pct + "%";
+      $("prepBarWrap").setAttribute("aria-valuenow", pct);
+      if (prepDoneCount === MENU.length) showToast("Kitchen fully prepped for tomorrow");
+    });
+    list.appendChild(li);
+  });
+  $("prepTotal").textContent = MENU.length;
+})();
+
+/* ---------------- Menu grid ---------------- */
+var soldEls = [];
+(function buildMenu(){
+  var grid = $("menuGrid");
+  MENU.forEach(function(item, idx){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "menu-item";
+    btn.setAttribute("aria-label", "Add " + item.name + ", " + inr(item.price) + ", to the order pad");
+    btn.innerHTML =
+      '<span class="cart-badge" aria-hidden="true"></span>' +
+      '<span class="thumb" style="background:' + item.soft + ';color:' + item.color + ';border:1px solid ' + item.color + '55">' + item.letter + '</span>' +
+      '<span class="name" style="display:block">' + item.name + '</span>' +
+      '<span class="cat" style="display:block">' + item.cat + '</span>' +
+      '<span class="row"><span class="price">' + inr(item.price) + '</span><span class="add">+ Add</span></span>' +
+      '<span class="sold" style="display:block"></span>';
+    btn.addEventListener("click", function(){ addToCart(idx); });
+    grid.appendChild(btn);
+    soldEls.push(btn.querySelector(".sold"));
+  });
+})();
+function updateSoldCounts(){
+  MENU.forEach(function(item, idx){
+    if (soldEls[idx]) soldEls[idx].textContent = state.itemQty[idx] + " sold today";
+  });
+}
+
+/* ---------------- Order pad cart ---------------- */
+var cart = MENU.map(function(){ return 0; });
+(function buildTableOptions(){
+  var sel = $("tableSelect");
+  for (var t = 1; t <= 12; t++){
+    var opt = document.createElement("option");
+    opt.textContent = "Table " + t;
+    sel.appendChild(opt);
+  }
+})();
+function cartTotals(){
+  var items = 0, total = 0;
+  cart.forEach(function(q, i){ items += q; total += q * MENU[i].price; });
+  return { items: items, total: total };
+}
+function addToCart(idx){
+  cart[idx] += 1;
+  renderCart();
+}
+function renderCart(){
+  var lines = $("cartLines");
+  lines.innerHTML = "";
+  var totals = cartTotals();
+  MENU.forEach(function(item, idx){
+    var menuBtn = $("menuGrid").children[idx];
+    if (menuBtn){
+      menuBtn.classList.toggle("in-cart", cart[idx] > 0);
+      menuBtn.querySelector(".cart-badge").textContent = cart[idx] > 0 ? cart[idx] : "";
+    }
+    if (cart[idx] === 0) return;
+    var li = document.createElement("li");
+    li.innerHTML =
+      '<span class="cname">' + item.name + '<small>' + inr(item.price) + ' each</small></span>' +
+      '<span class="qty-ctrl">' +
+        '<button type="button" data-act="dec" aria-label="Remove one ' + item.name + '">−</button>' +
+        '<span class="q">' + cart[idx] + '</span>' +
+        '<button type="button" data-act="inc" aria-label="Add one more ' + item.name + '">+</button>' +
+      '</span>' +
+      '<span class="line-total">' + inr(item.price * cart[idx]) + '</span>';
+    li.querySelector('[data-act="dec"]').addEventListener("click", function(){
+      cart[idx] = Math.max(0, cart[idx] - 1); renderCart();
+    });
+    li.querySelector('[data-act="inc"]').addEventListener("click", function(){
+      cart[idx] += 1; renderCart();
+    });
+    lines.appendChild(li);
+  });
+  $("cartEmpty").style.display = totals.items ? "none" : "block";
+  $("cartTotal").textContent = inr(totals.total);
+  $("cartItems").textContent = totals.items ? "· " + totals.items + (totals.items === 1 ? " item" : " items") : "";
+  $("placeOrderBtn").disabled = totals.items === 0;
+  $("clearCartBtn").disabled = totals.items === 0;
+  $("placeOrderBtn").textContent = totals.items ? "Place order · " + inr(totals.total) : "Place order";
+}
+function clearCart(){
+  cart = MENU.map(function(){ return 0; });
+  renderCart();
+}
+$("clearCartBtn").addEventListener("click", clearCart);
+$("placeOrderBtn").addEventListener("click", function(){
+  var totals = cartTotals();
+  if (!totals.items) return;
+  var parts = [], firstIdx = 0;
+  cart.forEach(function(q, i){
+    if (q > 0){
+      if (!parts.length) firstIdx = i;
+      parts.push(MENU[i].name + (q > 1 ? " × " + q : ""));
+      state.itemQty[i] += q;
+    }
+  });
+  var order = {
+    id: state.nextOrderId++, itemIdx: firstIdx, qty: totals.items,
+    title: parts.join(" + "), amount: totals.total,
+    table: $("tableSelect").value, when: simNow(), status: "Preparing"
+  };
+  state.revenue += totals.total;
+  state.orders += 1;
+  state.hourRevenue[currentHourIdx] += totals.total;
+  state.hourOrders[currentHourIdx] += 1;
+  state.lastOrderAt = Date.now();
+  $("lastOrderAgo").textContent = "just now";
+  renderOrder(order, true);
+  renderKpis(true);
+  drawSalesChart();
+  clearCart();
+  showToast("Order #" + order.id + " placed · " + order.table + " · " + inr(totals.total) + " — now in the live feed");
+});
+
+/* ---------------- Reset day ---------------- */
+$("resetBtn").addEventListener("click", function(){
+  state.revenue = initialSnapshot.revenue;
+  state.orders = initialSnapshot.orders;
+  state.itemQty = initialSnapshot.itemQty.slice();
+  state.hourRevenue = initialSnapshot.hourRevenue.slice();
+  state.hourOrders = initialSnapshot.hourOrders.slice();
+  state.nextOrderId = initialSnapshot.nextOrderId;
+  state.lastOrderAt = Date.now();
+  $("feed").innerHTML = initialSnapshot.feedHTML;
+  $("lastOrderAgo").textContent = "just now";
+  clearCart();
+  document.querySelectorAll("#prepList li.done").forEach(function(li){
+    li.classList.remove("done");
+    var b = li.querySelector(".prep-btn");
+    b.textContent = "Mark ready";
+    b.setAttribute("aria-pressed", "false");
+  });
+  prepDoneCount = 0;
+  $("prepDone").textContent = "0";
+  $("prepBar").style.width = "0%";
+  $("prepBarWrap").setAttribute("aria-valuenow", "0");
+  renderKpis(true);
+  drawSalesChart();
+  showToast("Day reset — back to the start of today's trading");
+});
+
+/* ---------------- Insights ---------------- */
+function updateInsights(){
+  var peakIdx = 0, i;
+  for (i = 1; i < HOURS; i++) if (state.hourRevenue[i] > state.hourRevenue[peakIdx]) peakIdx = i;
+  var share = state.revenue ? Math.round(state.hourRevenue[peakIdx] / state.revenue * 100) : 0;
+  $("insightPeakTitle").textContent = "Your money hour so far: " + hourLabel(OPEN_HOUR + peakIdx);
+  $("insightPeak").innerHTML = "Your busiest hour so far is <b>" + hourLabel(OPEN_HOUR + peakIdx) +
+    "</b> with <b>" + inr(state.hourRevenue[peakIdx]) + "</b> — " + share +
+    "% of today's revenue. Tomorrow's peak is forecast at <b>" + hourLabel(OPEN_HOUR + forecastPeakIdx) + "</b>.";
+  $("insightPrep").innerHTML = "Have tomorrow's prep finished by <b>" + hourLabel(OPEN_HOUR + forecastPeakIdx - 1) +
+    "</b>. The prep list already includes a <b>10% safety margin</b> for a bigger-than-expected rush.";
+  var t = topItemIdx();
+  var totalQty = state.itemQty.reduce(function(a,b){ return a + b; }, 0);
+  $("insightTopTitle").textContent = MENU[t].name + " leads the menu";
+  $("insightTop").innerHTML = "<b>" + state.itemQty[t] + " sold today</b> at " + inr(MENU[t].price) +
+    " — that's <b>" + inr(state.itemQty[t] * MENU[t].price) + "</b> and " +
+    Math.round(state.itemQty[t] / Math.max(1, totalQty) * 100) + "% of everything served.";
+}
+
+/* ---------------- Charts ---------------- */
+function setupCanvas(canvas, cssHeight){
+  var dpr = window.devicePixelRatio || 1;
+  var w = canvas.clientWidth;
+  canvas.style.height = cssHeight + "px";
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(cssHeight * dpr);
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx: ctx, w: w, h: cssHeight };
+}
+function roundRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h);
+  ctx.lineTo(x, y + h);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+var PAD = { l: 46, r: 10, t: 22, b: 30 };
+
+function drawSalesChart(){
+  var canvas = $("salesChart");
+  if (!canvas.clientWidth) return;
+  var s = setupCanvas(canvas, window.innerWidth < 620 ? 220 : 270);
+  var ctx = s.ctx, plotW = s.w - PAD.l - PAD.r, plotH = s.h - PAD.t - PAD.b;
+  var max = Math.max.apply(null, state.hourRevenue.concat([500]));
+  max = Math.ceil(max / 500) * 500;
+
+  ctx.font = "600 11px Manrope, sans-serif";
+  for (var g = 0; g <= 4; g++){
+    var gy = PAD.t + plotH - (plotH * g / 4);
+    ctx.strokeStyle = "rgba(103,232,249,.09)";
+    ctx.beginPath(); ctx.moveTo(PAD.l, gy); ctx.lineTo(s.w - PAD.r, gy); ctx.stroke();
+    ctx.fillStyle = "#6b7ca3"; ctx.textAlign = "right";
+    ctx.fillText("₹" + Math.round(max * g / 4).toLocaleString("en-IN"), PAD.l - 8, gy + 4);
+  }
+  var slot = plotW / HOURS, barW = Math.min(34, slot * 0.58);
+  for (var i = 0; i < HOURS; i++){
+    var v = state.hourRevenue[i];
+    var bh = Math.max(v > 0 ? 4 : 0, plotH * v / max);
+    var x = PAD.l + slot * i + (slot - barW) / 2;
+    var y = PAD.t + plotH - bh;
+    var grad = ctx.createLinearGradient(0, y, 0, PAD.t + plotH);
+    if (i === currentHourIdx){
+      grad.addColorStop(0, "#a5f3fc"); grad.addColorStop(1, "#0891b2");
+      ctx.shadowColor = "rgba(34,211,238,.75)"; ctx.shadowBlur = 16;
+    } else if (i < currentHourIdx){
+      grad.addColorStop(0, "#c084fc"); grad.addColorStop(1, "#6d28d9");
+      ctx.shadowBlur = 0;
+    } else {
+      grad.addColorStop(0, "rgba(129,140,248,.35)"); grad.addColorStop(1, "rgba(76,29,149,.35)");
+      ctx.shadowBlur = 0;
+    }
+    ctx.fillStyle = grad;
+    if (bh > 0){ roundRect(ctx, x, y, barW, bh, 6); ctx.fill(); }
+    ctx.shadowBlur = 0;
+    if (i === currentHourIdx && v > 0){
+      ctx.fillStyle = "#a5f3fc"; ctx.textAlign = "center";
+      ctx.font = "800 11.5px Manrope, sans-serif";
+      ctx.fillText(inr(v), x + barW / 2, y - 7);
+      ctx.font = "600 11px Manrope, sans-serif";
+    }
+    ctx.fillStyle = i === currentHourIdx ? "#67e8f9" : "#6b7ca3";
+    ctx.textAlign = "center";
+    var labelEvery = s.w < 560 ? 2 : 1;
+    if (i % labelEvery === 0 || i === HOURS - 1){
+      ctx.fillText(hourLabel(OPEN_HOUR + i).replace(" ", ""), PAD.l + slot * i + slot / 2, s.h - 10);
+    }
+  }
+}
+
+function drawForecastChart(){
+  var canvas = $("forecastChart");
+  if (!canvas.clientWidth) return;
+  var s = setupCanvas(canvas, window.innerWidth < 620 ? 205 : 240);
+  var ctx = s.ctx, plotW = s.w - PAD.l - PAD.r, plotH = s.h - PAD.t - PAD.b;
+  var max = Math.ceil(Math.max.apply(null, forecastOrdersPerHour) * 1.25 / 5) * 5;
+
+  ctx.font = "600 11px Manrope, sans-serif";
+  for (var g = 0; g <= 4; g++){
+    var gy = PAD.t + plotH - (plotH * g / 4);
+    ctx.strokeStyle = "rgba(168,85,247,.1)";
+    ctx.beginPath(); ctx.moveTo(PAD.l, gy); ctx.lineTo(s.w - PAD.r, gy); ctx.stroke();
+    ctx.fillStyle = "#6b7ca3"; ctx.textAlign = "right";
+    ctx.fillText(Math.round(max * g / 4) + "", PAD.l - 8, gy + 4);
+  }
+  function px(i){ return PAD.l + plotW * i / (HOURS - 1); }
+  function py(v){ return PAD.t + plotH - plotH * v / max; }
+
+  /* area fill */
+  var area = ctx.createLinearGradient(0, PAD.t, 0, PAD.t + plotH);
+  area.addColorStop(0, "rgba(168,85,247,.38)");
+  area.addColorStop(0.6, "rgba(34,211,238,.14)");
+  area.addColorStop(1, "rgba(34,211,238,0)");
+  ctx.beginPath();
+  forecastOrdersPerHour.forEach(function(v, i){
+    if (i === 0) ctx.moveTo(px(i), py(v));
+    else {
+      var mx = (px(i - 1) + px(i)) / 2;
+      ctx.bezierCurveTo(mx, py(forecastOrdersPerHour[i - 1]), mx, py(v), px(i), py(v));
+    }
+  });
+  ctx.lineTo(px(HOURS - 1), PAD.t + plotH);
+  ctx.lineTo(px(0), PAD.t + plotH);
+  ctx.closePath();
+  ctx.fillStyle = area; ctx.fill();
+
+  /* line */
+  var line = ctx.createLinearGradient(PAD.l, 0, s.w - PAD.r, 0);
+  line.addColorStop(0, "#22d3ee"); line.addColorStop(0.55, "#818cf8"); line.addColorStop(1, "#e879f9");
+  ctx.beginPath();
+  forecastOrdersPerHour.forEach(function(v, i){
+    if (i === 0) ctx.moveTo(px(i), py(v));
+    else {
+      var mx = (px(i - 1) + px(i)) / 2;
+      ctx.bezierCurveTo(mx, py(forecastOrdersPerHour[i - 1]), mx, py(v), px(i), py(v));
+    }
+  });
+  ctx.strokeStyle = line; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.shadowColor = "rgba(168,85,247,.65)"; ctx.shadowBlur = 12;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  /* peak marker */
+  var pv = forecastOrdersPerHour[forecastPeakIdx];
+  ctx.beginPath(); ctx.arc(px(forecastPeakIdx), py(pv), 6, 0, Math.PI * 2);
+  ctx.fillStyle = "#f0abfc"; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = "#2e1065"; ctx.stroke();
+  ctx.fillStyle = "#f5d0fe"; ctx.textAlign = "center";
+  ctx.font = "800 12px Manrope, sans-serif";
+  ctx.fillText("Peak " + hourLabel(OPEN_HOUR + forecastPeakIdx) + " · ≈" + pv + " orders",
+    Math.min(Math.max(px(forecastPeakIdx), 92), s.w - 92), py(pv) - 14);
+  ctx.font = "600 11px Manrope, sans-serif";
+
+  for (var i = 0; i < HOURS; i++){
+    var labelEvery = s.w < 560 ? 2 : 1;
+    if (i % labelEvery === 0 || i === HOURS - 1){
+      ctx.fillStyle = i === forecastPeakIdx ? "#f0abfc" : "#6b7ca3";
+      ctx.textAlign = "center";
+      ctx.fillText(hourLabel(OPEN_HOUR + i).replace(" ", ""), px(i), s.h - 10);
+    }
+  }
+}
+
+/* ---------------- Clock, greeting, toast ---------------- */
+function tickClock(){
+  var ist = simNow();
+  var h = ist.getHours(), m = ist.getMinutes(), sec = ist.getSeconds();
+  var suffix = h >= 12 ? "PM" : "AM";
+  var hr = h % 12; if (hr === 0) hr = 12;
+  $("clock").textContent = hr + ":" + (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec + " " + suffix;
+  var open = h >= OPEN_HOUR && h < CLOSE_HOUR;
+  $("openState").textContent = open ? "Open now" : "Opens 8 AM";
+  var ago = Math.floor((Date.now() - state.lastOrderAt) / 1000);
+  $("lastOrderAgo").textContent = ago < 5 ? "just now" : ago < 60 ? ago + "s ago" : Math.floor(ago / 60) + "m ago";
+}
+var toastTimer = null;
+function showToast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2800);
+}
+
+(function headings(){
+  var ist = simNow();
+  var h = ist.getHours();
+  var greet = h < 12 ? "Good morning." : h < 17 ? "Good afternoon." : "Good evening.";
+  $("greeting").innerHTML = greet + ' Your cafe, <span class="grad">running smart.</span>';
+  $("todayLine").textContent = dayNames[ist.getDay()] + ", " + ist.getDate() + " " +
+    ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][ist.getMonth()] + " " + ist.getFullYear() + " · Today's operations";
+})();
+
+/* ---------------- Boot ---------------- */
+renderKpis(false);
+renderCart();
+drawSalesChart();
+drawForecastChart();
+tickClock();
+setInterval(tickClock, 1000);
+scheduleStream();
+var resizeTimer = null;
+window.addEventListener("resize", function(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){ drawSalesChart(); drawForecastChart(); }, 140);
+});
+if (document.fonts && document.fonts.ready){
+  document.fonts.ready.then(function(){ drawSalesChart(); drawForecastChart(); });
+}
+})();
+</script>
+</body>
+</html>
